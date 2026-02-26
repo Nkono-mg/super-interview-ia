@@ -1,36 +1,33 @@
-import { OpenAI } from "openai";
 import { NextResponse } from "next/server";
-
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 export async function POST(req: Request) {
   try {
     const { message } = await req.json();
 
-    const response = await openai.chat.completions.create({
-      model: "gpt-4o",
-      messages: [
-        {
-          role: "system",
-          content: "Tu es un recruteur expert. Pose une seule question courte.",
+    const response = await fetch(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.GROQ_API_KEY}`,
+          "Content-Type": "application/json",
         },
-        { role: "user", content: message },
-      ],
-      stream: true, // Crucial pour la fluidité
-    });
-
-    const stream = new ReadableStream({
-      async start(controller) {
-        for await (const chunk of response) {
-          const content = chunk.choices[0]?.delta?.content || "";
-          controller.enqueue(new TextEncoder().encode(content));
-        }
-        controller.close();
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          messages: [
+            {
+              role: "system",
+              content: "Tu es un recruteur expert. Pose une question courte.",
+            },
+            { role: "user", content: message },
+          ],
+          stream: true,
+        }),
       },
-    });
+    );
 
-    return new Response(stream);
-  } catch (error) {
-    return NextResponse.json({ error: "Erreur API" }, { status: 500 });
+    return new Response(response.body);
+  } catch (error: any) {
+    return NextResponse.json({ error: "Erreur Groq" }, { status: 500 });
   }
 }

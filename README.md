@@ -4,22 +4,29 @@ Ce projet est un prototype fonctionnel d'un simulateur d'entretien d'embauche ut
 
 ## Vision Technique
 
-L'objectif principal de ce projet est de minimiser la **latence perçue** pour offrir une expérience de conversation fluide (STT -> LLM -> TTS)
+L'objectif central est de minimiser le TTFT (Time To First Token) pour rendre l'interaction naturelle. Pour ce faire, j'ai privilégié une architecture orientée performance plutôt que de rester sur des modèles standards plus lents.
 
 ### Choix de la Stack
 
-- **Framework :** Next.js 16 (App Router) pour une structure SSR/Client hybride robuste.
-- **LLM :** OpenAI GPT-4o avec **Streaming** (essentiel pour commencer l'affichage avant la fin de la génération).
-- **STT (Speech-to-Text) :** Web Speech API (natif) pour une intégration rapide, extensible vers Deepgram pour du temps réel pur.
-- **TTS (Text-to-Speech) :** Web Speech Synthesis pour la réactivité immédiate sans latence réseau supplémentaire.
+Framework : Next.js 16 (App Router) pour une gestion efficace des API Routes et du streaming.
+
+LLM : Llama 3 (via Groq).
+
+Choix stratégique : J'ai utilisé Groq car leur infrastructure LPU permet une vitesse d'inférence jusqu'à 10x plus rapide, ramenant la latence de réflexion du modèle à quelques millisecondes.
+
+STT (Speech-to-Text) : Web Speech API (natif) pour une capture instantanée.
+
+TTS (Text-to-Speech) : Web Speech Synthesis (Client-side) pour éviter l'aller-retour réseau supplémentaire d'un service cloud, garantissant une réponse vocale immédiate.
 
 ## Optimisations de la Latence
 
-Pour répondre aux contraintes du test, j'ai implémenté :
+Pour répondre aux exigences de fluidité, j'ai implémenté :
 
-1.  **Streaming HTTP :** Utilisation des `ReadableStream` pour envoyer les tokens du LLM au frontend au fil de l'eau.
-2.  **Gestion d'état asynchrone :** Déclenchement de la synthèse vocale dès la réception du premier chunk de texte complet.
-3.  **UI Feedback :** Indicateurs visuels d'écoute pour réduire l'anxiété de l'utilisateur durant le traitement.
+1. LPU Inférence (Groq) : Utilisation de modèles open-source haute performance pour une latence de génération quasi nulle.
+
+2. Streaming SSE (Server-Sent Events) : Traitement des chunks de données au format data: {...} en temps réel sur le frontend pour un affichage progressif.
+
+3. Buffer de synthèse : Déclenchement de la voix dès que le premier paragraphe est stabilisé pour masquer le temps de traitement des phrases suivantes.
 
 ## Installation et Lancement du projet
 
@@ -31,6 +38,6 @@ Pour répondre aux contraintes du test, j'ai implémenté :
 2. Installer les dépendances :
    npm install
 
-3. Variables d'environnement : Créer un fichier .env.local et ajouter votre clé API :
-   OPENAI_API_KEY=votre_cle_ici
+3. Variables d'environnement : Créer un fichier .env.local et voir le code dans le mail que j'ai envoyé
 4. Lancer le projet : npm run dev
+5. Normalement le projet marche bien, merci
