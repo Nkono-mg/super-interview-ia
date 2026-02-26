@@ -25,7 +25,7 @@ Pour répondre aux contraintes du test, j'ai implémenté :
 
 1. **Cloner le repo :**
    ```bash
-   git clone [https://github.com/VOTRE_PSEUDO/super-interview-ia.git](https://github.com/VOTRE_PSEUDO/super-interview-ia.git)
+   git clone https://github.com/Nkono-mg/super-interview-ia.git
    cd super-interview-ia
    ```
 2. Installer les dépendances :
